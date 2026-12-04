@@ -48,7 +48,7 @@ test("guarda os planos sugeridos no código e não os expõe enquanto SHOW_PRICI
   expect(PRICING.plans).toHaveLength(2);
   expect(PRICING.plans[0]).toMatchObject({
     id: "starter",
-    monthlyCents: 7900,
+    monthlyCents: 4900,
     maxActiveExcursions: 3,
   });
   expect(PRICING.plans[1]).toMatchObject({
