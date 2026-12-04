@@ -28,6 +28,21 @@ O schema completo está em `db/schema.sql`. A migração incremental está em
 inventa uma connection string. Um arquivo `.env.example` lista só os nomes das
 variáveis, sem segredos.
 
+## Testes de integração
+
+`npm test` roda só os testes sem banco (os de integração ficam *skipped*). Os 9 testes de
+integração (multi-tenant, operação, LGPD/staff) **fazem `truncate`**: rode só numa branch
+Neon temporária ou de desenvolvimento, **nunca na main**.
+
+```bash
+# 1. crie uma branch Neon a partir da main (copia o schema já migrado)
+# 2. guarde a URL dela fora do git, por exemplo em /workspace/.secrets/caravaneiro-test-tmp.url
+# 3. rode sem paralelismo entre arquivos, para os arquivos não truncarem um ao outro:
+TEST_DATABASE_URL="$(cat /workspace/.secrets/caravaneiro-test-tmp.url)" npm run test:integration
+```
+
+A branch precisa ter as migrações aplicadas (`db/migrations`). Nunca imprima a URL.
+
 ## O que esta versão mostra
 
 - Landing pública e páginas `/entrar` e `/cadastrar`
