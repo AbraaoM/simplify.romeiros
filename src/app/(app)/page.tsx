@@ -25,9 +25,6 @@ export default async function HomePage() {
               Já tenho conta
             </Link>
           </div>
-          <p className="mt-8 text-sm text-muted dark:text-faint">
-            Nas próximas etapas vamos definir exatamente quais ações exigem criação de conta.
-          </p>
         </div>
       );
     }
