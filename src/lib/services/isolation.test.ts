@@ -17,7 +17,7 @@ const state = vi.hoisted(() => {
         agency: {
           id: AGENCY_A,
           name: "Agência A",
-          trialEndsAt: "2026-12-04T00:00:00.000Z",
+          trialEndsAt: "2099-01-01T00:00:00.000Z",
         },
         excursions: [
           { id: "trip-A", agencyId: AGENCY_A, destination: "Aparecida", status: "open", departureAt: "2026-12-12T08:00:00-03:00" },
@@ -49,7 +49,7 @@ const state = vi.hoisted(() => {
         agency: {
           id: AGENCY_B,
           name: "Agência B",
-          trialEndsAt: "2026-12-04T00:00:00.000Z",
+          trialEndsAt: "2099-01-01T00:00:00.000Z",
         },
         excursions: [
           { id: "trip-B", agencyId: AGENCY_B, destination: "Aparecida", status: "open", departureAt: "2026-12-12T08:00:00-03:00" },
@@ -506,6 +506,7 @@ describe("agência A não lê nem altera dados da B", () => {
   test("repositório recusa contexto forjado com agencyId da B", async () => {
     await expect(
       updateExcursionRecord({ agencyId: AGENCY_B } as never, {
+        maxActive: null,
         id: "trip-A",
         destination: "Aparecida",
         originCity: null,

@@ -71,7 +71,7 @@ vi.mock("@/lib/security/context", async () => {
 
 vi.mock("@/lib/repositories/agency", () => ({
   readAgencyFromDatabase: vi.fn(async (context: { agencyId: string }) => ({
-    agency: { id: context.agencyId, name: "Agência A", pixKey: "chave-secreta", pixKeyType: "evp" },
+    agency: { id: context.agencyId, trialEndsAt: "2099-01-01T00:00:00.000Z", name: "Agência A", pixKey: "chave-secreta", pixKeyType: "evp" },
     excursions: [{ id: "trip-A", agencyId: context.agencyId }],
     boardingPoints: [],
     passengers: context.agencyId === "agency-A" ? state.passengers : [],
