@@ -10,6 +10,7 @@ import {
   PRICING,
   SHOW_PRICING,
   SITE_URL,
+  TRIAL_HREF,
   planPriceLabel,
   siteUrl,
   trialCtaLabel,
@@ -64,4 +65,8 @@ test("guarda os planos sugeridos no código e não os expõe enquanto SHOW_PRICI
     expect(planPriceLabel(plan)).toBe("Consulte");
     expect(planPriceLabel(plan)).not.toContain("R$");
   }
+});
+
+test("o botão de teste leva para o cadastro", () => {
+  expect(TRIAL_HREF).toBe("/cadastrar");
 });

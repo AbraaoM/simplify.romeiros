@@ -39,10 +39,10 @@ export type PricingPlan = (typeof PRICING.plans)[number];
 export const SHOW_PRICING = false;
 
 /**
- * Destino do botão de teste. O parâmetro faz o subdomínio público abrir o modo
- * teste em vez de devolver a landing (a raiz sem sessão reescreve para ela).
+ * Destino do botão de teste: o cadastro, onde o teste de 14 dias começa.
+ * (Aprovado pelo CEO; antes apontava para o modo teste sem login.)
  */
-export const TRIAL_HREF = "/?teste=1";
+export const TRIAL_HREF = "/cadastrar";
 
 export const CONTACT_WHATSAPP_MESSAGE = `Olá! Quero testar o ${NAME} por ${PRICING.trialDays} dias grátis e conhecer o sistema para a minha agência.`;
 
