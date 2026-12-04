@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ThemeToggle } from "@/components/shell/theme-toggle";
-import { NAME, trialCtaLabel } from "@/lib/brand";
+import { NAME, TRIAL_HREF, trialCtaLabel } from "@/lib/brand";
 
 export function LandingHeader() {
   return (
@@ -38,7 +38,7 @@ export function LandingHeader() {
             Entrar
           </Link>
           <Link
-            href="/"
+            href={TRIAL_HREF}
             className="inline-flex min-h-11 items-center bg-accent px-3 text-sm text-ink-soft sm:px-4"
           >
             <span className="sm:hidden">Testar</span>

@@ -14,6 +14,7 @@ const nextConfig: NextConfig = {
           source: "/",
           has: [{ type: "host", value: "caravaneiro.abraaomoreira.dev" }],
           missing: [
+            { type: "query", key: "teste" },
             { type: "cookie", key: "better-auth.session_token" },
             { type: "cookie", key: "__Secure-better-auth.session_token" },
           ],
@@ -23,6 +24,22 @@ const nextConfig: NextConfig = {
       afterFiles: [],
       fallback: [],
     };
+  },
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          {
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=()",
+          },
+        ],
+      },
+    ];
   },
   turbopack: {
     rules: {

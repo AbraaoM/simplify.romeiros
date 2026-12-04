@@ -2,6 +2,7 @@ import Link from "next/link";
 import {
   NAME,
   PRICING,
+  TRIAL_HREF,
   planPriceLabel,
   trialCtaLabel,
   trialLabel,
@@ -157,7 +158,7 @@ function Hero() {
         </p>
         <div className="mt-10 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
           <Link
-            href="/"
+            href={TRIAL_HREF}
             className="inline-flex min-h-11 items-center justify-center px-4 text-center transition-colors duration-300 bg-accent text-ink-soft hover:bg-accent-dark"
           >
             {trialCtaLabel()}
@@ -320,7 +321,7 @@ function FinalCta() {
           {trialLabel()}.
         </p>
         <Link
-          href="/"
+          href={TRIAL_HREF}
           className="inline-flex min-h-11 items-center justify-center px-4 text-center transition-colors duration-300 bg-accent text-ink-soft hover:bg-accent-dark"
         >
           {trialCtaLabel()}

@@ -38,6 +38,12 @@ export type PricingPlan = (typeof PRICING.plans)[number];
  */
 export const SHOW_PRICING = false;
 
+/**
+ * Destino do botão de teste. O parâmetro faz o subdomínio público abrir o modo
+ * teste em vez de devolver a landing (a raiz sem sessão reescreve para ela).
+ */
+export const TRIAL_HREF = "/?teste=1";
+
 export const CONTACT_WHATSAPP_MESSAGE = `Olá! Quero testar o ${NAME} por ${PRICING.trialDays} dias grátis e conhecer o sistema para a minha agência.`;
 
 export const CONTACT_WHATSAPP_URL = whatsappUrl(CONTACT_WHATSAPP_MESSAGE);

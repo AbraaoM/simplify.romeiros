@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { AgencyForm } from "@/components/forms/agency-form";
 import { CreateInviteForm, RevokeInviteForm, RevokeStaffForm } from "@/components/forms/invite-forms";
 import { ErrorState } from "@/components/ui/error-state";
@@ -6,7 +7,7 @@ import { loadAgencyData } from "@/lib/db/source";
 import { INVITE_TTL_DAYS } from "@/lib/domain/invites";
 import { calendarDateInBrazil, formatDayMonth } from "@/lib/domain/dates";
 import { resolveTenantContext } from "@/lib/security/context";
-import { OWNER_ONLY } from "@/lib/security/errors";
+import { OWNER_ONLY, isSecurityError } from "@/lib/security/errors";
 import { loadStaffAdmin } from "@/lib/services/staff";
 import { NAME } from "@/lib/brand";
 
@@ -15,7 +16,15 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: `Agência — ${NAME}` };
 
 export default async function AgencyPage() {
-  const context = await resolveTenantContext();
+  let context;
+  try {
+    context = await resolveTenantContext();
+  } catch (error) {
+    if (isSecurityError(error) && error.code === "unauthenticated") {
+      redirect("/entrar");
+    }
+    throw error;
+  }
   if (context.role !== "owner") {
     return (
       <article>
