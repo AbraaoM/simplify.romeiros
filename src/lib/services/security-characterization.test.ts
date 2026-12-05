@@ -42,7 +42,7 @@ import { assignSeat, cancelPassenger, updateExcursion, markPaid } from "./comman
 
 function data() {
   return {
-    agency: { id: "agency-A" },
+    agency: { id: "agency-A", trialEndsAt: "2099-01-01T00:00:00.000Z" },
     excursions: [{ id: "trip-A" }],
     passengers: [{ id: "p-A", excursionId: "trip-A", status: "reserved" }],
     seats: [{ id: "s-A", excursionId: "trip-A", status: "available", passengerId: null }],

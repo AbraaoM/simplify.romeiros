@@ -1,6 +1,8 @@
 import { AppHeader } from "@/components/shell/app-header";
 import { ErrorState } from "@/components/ui/error-state";
+import { TrialBanner } from "@/components/shell/trial-banner";
 import { todayInBrazil } from "@/lib/domain/dates";
+import { countActiveExcursions, maxActiveExcursions, trialStatus } from "@/lib/domain/plan";
 import { loadAgencyData } from "@/lib/db/source";
 import { resolveTenantContext } from "@/lib/security/context";
 import { isSecurityError } from "@/lib/security/errors";
@@ -51,6 +53,7 @@ export default async function AppLayout({
     : null;
   const agencyName = loaded.ok ? (loaded.data.agency?.name ?? null) : null;
   const isGuest = role === "guest";
+  const agency = loaded.ok ? loaded.data.agency : null;
 
   return (
     <>
@@ -60,6 +63,13 @@ export default async function AppLayout({
         agencyHref={role === "owner" ? "/agencia" : null}
         isGuest={isGuest}
       />
+      {loaded.ok && agency ? (
+        <TrialBanner
+          trial={trialStatus(agency.trialEndsAt, new Date())}
+          active={countActiveExcursions(loaded.data.excursions)}
+          max={maxActiveExcursions()}
+        />
+      ) : null}
       <main className="mx-auto w-full max-w-[1120px] px-5 pt-8 pb-16 lg:px-8">
         {children}
       </main>

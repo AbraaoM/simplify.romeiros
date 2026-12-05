@@ -75,6 +75,8 @@ export async function saveAgencyRecord(
 export async function insertExcursion(
   context: TenantContext,
   input: {
+    /** Limite de excursões ativas (open/closed); null = sem limite. */
+    maxActive: number | null;
     destination: string;
     originCity: string | null;
     departureAt: string;
@@ -98,6 +100,13 @@ export async function insertExcursion(
         ${input.departureAt}, ${input.returnAt}, ${input.vehicleCapacity}, 'open'
       from agencies a
       where a.id = ${agencyId}
+        and (
+          ${input.maxActive}::integer is null
+          or (
+            select count(*) from excursions e
+            where e.agency_id = a.id and e.status in ('open', 'closed')
+          ) < ${input.maxActive}::integer
+        )
       returning id
     `,
     ...input.boardingNames.map(
@@ -130,6 +139,8 @@ export async function updateExcursionRecord(
   context: TenantContext,
   input: {
     id: string;
+    /** Limite de excursões ativas (open/closed); null = sem limite. */
+    maxActive: number | null;
     destination: string;
     originCity: string | null;
     departureAt: string;
@@ -147,6 +158,15 @@ export async function updateExcursionRecord(
         status = ${input.status}
     where id = ${input.id}
       and agency_id = ${agencyId}
+      and (
+        ${input.maxActive}::integer is null
+        or ${input.status}::text not in ('open', 'closed')
+        or status in ('open', 'closed')
+        or (
+          select count(*) from excursions e
+          where e.agency_id = ${agencyId} and e.status in ('open', 'closed')
+        ) < ${input.maxActive}::integer
+      )
     returning id
   `) as Array<{ id: string }>;
   requireRow(updated);

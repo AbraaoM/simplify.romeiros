@@ -69,6 +69,7 @@ describe("escritas SQL carregam agency_id do contexto", () => {
 
   test("insertExcursion e filhos recebem agency_id do contexto, não do input", async () => {
     await insertExcursion(contextA, {
+      maxActive: null,
       destination: "Aparecida",
       originCity: null,
       departureAt: "2026-12-12T09:00:00.000Z",
@@ -91,6 +92,7 @@ describe("escritas SQL carregam agency_id do contexto", () => {
 
   test("update/insert de filhos filtram pela agência e usam RETURNING", async () => {
     await updateExcursionRecord(contextA, {
+      maxActive: null,
       id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1",
       destination: "Aparecida",
       originCity: null,
@@ -126,6 +128,7 @@ describe("escritas SQL carregam agency_id do contexto", () => {
     recorder.flags.empty = true;
     await expect(
       updateExcursionRecord(contextA, {
+      maxActive: null,
         id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1",
         destination: "Aparecida",
         originCity: null,

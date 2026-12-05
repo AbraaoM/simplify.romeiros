@@ -10,6 +10,7 @@ import {
   requireName,
 } from "@/lib/domain/commands";
 import { buildLayoutFromCapacity } from "@/lib/domain/layouts";
+import { canActivateExcursion, canWrite, maxActiveExcursions } from "@/lib/domain/plan";
 import {
   emptyPixKey,
   normalizePixKey,
@@ -74,6 +75,21 @@ async function load() {
   }
 }
 
+/**
+ * Toda escrita passa por aqui: além de ler a agência da sessão, confere no
+ * servidor se o teste ainda vale. Sem agência carregada não há o que bloquear
+ * (as ações já recusam esse caso). Leituras usam load().
+ */
+async function loadWritable() {
+  const loaded = await load();
+  if (!loaded.ok) return loaded;
+  if (loaded.data.agency) {
+    const gate = canWrite(loaded.data.agency, new Date());
+    if (!gate.ok) return { ok: false as const, message: gate.message };
+  }
+  return loaded;
+}
+
 function deny(error: unknown): { ok: false; message: string } {
   if (error instanceof SecurityError) {
     if (error.code === "unauthenticated" || error.code === "unconfigured") {
@@ -121,7 +137,7 @@ export async function saveAgency(input: {
     pixKey = pix.value.key;
     pixKeyType = pix.value.type;
   }
-  const loaded = await load();
+  const loaded = await loadWritable();
   if (!loaded.ok) return loaded;
   try {
     requireOwner(loaded.context);
@@ -153,13 +169,16 @@ export async function createExcursion(input: {
   const capacity = Number(input.capacity);
   const layout = buildLayoutFromCapacity(capacity);
   if (!layout.ok) return layout;
-  const loaded = await load();
+  const loaded = await loadWritable();
   if (!loaded.ok) return loaded;
   if (!loaded.data.agency) {
     return { ok: false, message: "Cadastre a agência antes de abrir uma excursão." };
   }
+  const slot = canActivateExcursion(loaded.data.excursions, { status: "open" });
+  if (!slot.ok) return slot;
   try {
     const id = await insertExcursion(loaded.context, {
+      maxActive: maxActiveExcursions(),
       destination: destination.name,
       originCity: blank(input.originCity),
       departureAt: schedule.departureAt,
@@ -190,14 +209,20 @@ export async function updateExcursion(input: {
   if (!EXCURSION_STATUSES.includes(input.status as ExcursionStatus)) {
     return { ok: false, message: "Escolha a situação da excursão." };
   }
-  const loaded = await load();
+  const loaded = await loadWritable();
   if (!loaded.ok) return loaded;
   if (!loaded.data.excursions.some((item) => item.id === input.id)) {
     return { ok: false, message: NOT_FOUND };
   }
+  const slot = canActivateExcursion(loaded.data.excursions, {
+    id: input.id,
+    status: input.status as ExcursionStatus,
+  });
+  if (!slot.ok) return slot;
   try {
     await updateExcursionRecord(loaded.context, {
       id: input.id,
+      maxActive: maxActiveExcursions(),
       destination: destination.name,
       originCity: blank(input.originCity),
       departureAt: schedule.departureAt,
@@ -216,7 +241,7 @@ export async function addBoardingPoint(input: {
 }): Promise<ServiceResult> {
   const name = requireName(input.name);
   if (!name.ok) return name;
-  const loaded = await load();
+  const loaded = await loadWritable();
   if (!loaded.ok) return loaded;
   if (!loaded.data.excursions.some((item) => item.id === input.excursionId)) {
     return { ok: false, message: NOT_FOUND };
@@ -253,7 +278,7 @@ export async function createPassenger(input: {
   if (!document.ok) return document;
   const installment = optionalInstallment(input.amount, input.dueDate, []);
   if (!installment.ok) return installment;
-  const loaded = await load();
+  const loaded = await loadWritable();
   if (!loaded.ok) return loaded;
   if (!loaded.data.excursions.some((item) => item.id === input.excursionId)) {
     return { ok: false, message: NOT_FOUND };
@@ -294,7 +319,7 @@ export async function updatePassenger(input: {
   const documentType = asDocumentType(input.documentType);
   const document = normalizeDocument(documentType, input.documentNumber);
   if (!document.ok) return document;
-  const loaded = await load();
+  const loaded = await loadWritable();
   if (!loaded.ok) return loaded;
   const passenger = loaded.data.passengers.find(
     (item) => item.id === input.passengerId && item.excursionId === input.excursionId,
@@ -330,7 +355,7 @@ export async function addInstallment(input: {
   amount: string;
   dueDate: string;
 }): Promise<ServiceResult> {
-  const loaded = await load();
+  const loaded = await loadWritable();
   if (!loaded.ok) return loaded;
   const passenger = loaded.data.passengers.find(
     (item) => item.id === input.passengerId && item.excursionId === input.excursionId,
@@ -363,7 +388,7 @@ export async function markPaid(input: {
   passengerId: string;
   installmentId: string;
 }): Promise<ServiceResult> {
-  const loaded = await load();
+  const loaded = await loadWritable();
   if (!loaded.ok) return loaded;
   const installment = loaded.data.installments.find(
     (item) =>
@@ -399,7 +424,7 @@ export async function assignSeat(input: {
   seatId: string;
   passengerId: string;
 }): Promise<ServiceResult> {
-  const loaded = await load();
+  const loaded = await loadWritable();
   if (!loaded.ok) return loaded;
   const seats = loaded.data.seats.filter((seat) => seat.excursionId === input.excursionId);
   const passengers = loaded.data.passengers.filter(
@@ -431,7 +456,7 @@ export async function releaseSeat(input: {
   excursionId: string;
   seatId: string;
 }): Promise<ServiceResult> {
-  const loaded = await load();
+  const loaded = await loadWritable();
   if (!loaded.ok) return loaded;
   const seats = loaded.data.seats.filter((seat) => seat.excursionId === input.excursionId);
   const passengers = loaded.data.passengers.filter(
@@ -468,7 +493,7 @@ export async function cancelPassenger(input: {
   if (!input.confirmed) {
     return { ok: false, message: "Confirme o cancelamento." };
   }
-  const loaded = await load();
+  const loaded = await loadWritable();
   if (!loaded.ok) return loaded;
   const passenger =
     loaded.data.passengers.find(
@@ -530,7 +555,7 @@ export async function importPassengers(input: {
 }): Promise<ServiceResult<{ count: number }>> {
   const parsed = parsePassengerCsv(input.content, input.byteLength);
   if (!parsed.ok) return parsed;
-  const loaded = await load();
+  const loaded = await loadWritable();
   if (!loaded.ok) return loaded;
   if (!loaded.data.excursions.some((item) => item.id === input.excursionId)) {
     return { ok: false, message: NOT_FOUND };
