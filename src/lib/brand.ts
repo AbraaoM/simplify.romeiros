@@ -17,7 +17,7 @@ export const PRICING = {
       id: "starter",
       name: "Até 3 excursões ativas",
       description: "Para quem tem poucas saídas em andamento ao mesmo tempo.",
-      monthlyCents: 7900,
+      monthlyCents: 4900,
       maxActiveExcursions: 3,
     },
     {
